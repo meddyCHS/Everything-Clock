@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Everything Clock</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #090b10;
+      --panel: rgba(18, 24, 33, 0.78);
+      --panel-strong: rgba(26, 34, 47, 0.92);
+      --text: #f6f8fb;
+      --muted: #9ba9bc;
+      --line: rgba(255, 255, 255, 0.12);
+      --red: #ff6262;
+      --gold: #ffc857;
+      --green: #50e3a4;
+      --cyan: #51c7f2;
+      --blue: #7098ff;
+      --violet: #b78cff;
+      --pink: #ff7ab6;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 20% 18%, rgba(81, 199, 242, 0.18), transparent 28rem),
+        radial-gradient(circle at 86% 12%, rgba(255, 200, 87, 0.12), transparent 24rem),
+        radial-gradient(circle at 70% 88%, rgba(80, 227, 164, 0.12), transparent 22rem),
+        var(--bg);
+      overflow-x: hidden;
+    }
+
+    main {
+      width: min(1180px, calc(100% - 32px));
+      min-height: 100vh;
+      margin: 0 auto;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 24px;
+      padding: 28px 0;
+    }
+
+    header,
+    footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      color: var(--muted);
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .mark {
+      width: 34px;
+      height: 34px;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      position: relative;
+      background: linear-gradient(145deg, rgba(255,255,255,0.14), rgba(255,255,255,0.02));
+      box-shadow: inset 0 0 20px rgba(255, 255, 255, 0.06);
+    }
+
+    .mark::before,
+    .mark::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 2px;
+      border-radius: 99px;
+      background: var(--text);
+      transform-origin: bottom center;
+    }
+
+    .mark::before {
+      height: 10px;
+      transform: translate(-50%, -100%) rotate(32deg);
+    }
+
+    .mark::after {
+      height: 14px;
+      background: var(--gold);
+      transform: translate(-50%, -100%) rotate(146deg);
+    }
+
+    .shell {
+      align-self: center;
+      display: grid;
+      gap: 22px;
+    }
+
+    .hero {
+      min-height: 260px;
+      display: grid;
+      align-content: center;
+      gap: 18px;
+      padding: clamp(26px, 5vw, 52px);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background:
+        linear-gradient(120deg, rgba(255,255,255,0.09), rgba(255,255,255,0.02)),
+        var(--panel);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.32);
+      backdrop-filter: blur(24px);
+    }
+
+    h1 {
+      max-width: 850px;
+      margin: 0;
+      font-size: clamp(2.7rem, 8vw, 7.3rem);
+      line-height: 0.9;
+      letter-spacing: 0;
+    }
+
+    .sentence {
+      max-width: 760px;
+      margin: 0;
+      color: var(--muted);
+      font-size: clamp(1rem, 2vw, 1.35rem);
+      line-height: 1.5;
+    }
+
+    .now {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      color: var(--text);
+      font-size: clamp(1.05rem, 2vw, 1.4rem);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pill {
+      min-height: 38px;
+      display: inline-flex;
+      align-items: center;
+      padding: 7px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    select {
+      min-height: 38px;
+      max-width: min(72vw, 320px);
+      padding: 7px 38px 7px 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255,255,255,0.08);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    select:focus {
+      border-color: rgba(81, 199, 242, 0.75);
+      box-shadow: 0 0 0 3px rgba(81, 199, 242, 0.16);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .unit {
+      min-height: 168px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel-strong);
+      display: grid;
+      align-content: space-between;
+      gap: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .unit::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-top: 3px solid var(--accent);
+      opacity: 0.95;
+      pointer-events: none;
+    }
+
+    .label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 0.86rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 800;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 18px var(--accent);
+      flex: 0 0 auto;
+    }
+
+    .value {
+      min-width: 0;
+      font-size: clamp(1.75rem, 4.2vw, 3.4rem);
+      line-height: 1;
+      font-weight: 850;
+      letter-spacing: 0;
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: normal;
+      white-space: nowrap;
+    }
+
+    .unit.compact .value {
+      font-size: clamp(1.25rem, 2.25vw, 2rem);
+    }
+
+    .unit.nano .value {
+      font-size: clamp(1.05rem, 1.72vw, 1.52rem);
+    }
+
+    .progress {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .bar {
+      width: var(--progress);
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--accent), rgba(255,255,255,0.85));
+      transition: width 80ms linear;
+    }
+
+    .context {
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.45;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timeline {
+      height: 46px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255,255,255,0.055);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .sweep {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: var(--day-progress);
+      background: linear-gradient(90deg, rgba(255,98,98,0.28), rgba(255,200,87,0.42), rgba(81,199,242,0.34));
+      transition: width 80ms linear;
+    }
+
+    .ticks {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-columns: repeat(24, 1fr);
+    }
+
+    .ticks span {
+      border-left: 1px solid rgba(255,255,255,0.13);
+    }
+
+    .time-labels {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-top: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    footer {
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 940px) {
+      .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 620px) {
+      main {
+        width: min(100% - 20px, 1180px);
+        padding: 18px 0;
+      }
+
+      header,
+      footer {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .controls {
+        width: 100%;
+      }
+
+      select {
+        max-width: 100%;
+        width: 100%;
+      }
+
+      .hero {
+        min-height: 220px;
+        padding: 22px;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .unit {
+        min-height: 148px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="brand">
+        <span class="mark" aria-hidden="true"></span>
+        <span>Everything Clock</span>
+      </div>
+      <div class="controls">
+        <select id="timezone" aria-label="Time zone"></select>
+        <div class="pill" id="zone">Local time</div>
+      </div>
+    </header>
+
+    <section class="shell" aria-label="Clock">
+      <section class="hero">
+        <h1 id="headline">00:00:00.000000000</h1>
+        <p class="sentence">A day unfolding in every common unit from hours down to nanoseconds.</p>
+        <div class="now">
+          <span id="date">Thursday, May 28, 2026</span>
+          <span class="pill" id="remaining">00:00:00 left today</span>
+        </div>
+      </section>
+
+      <section class="grid" id="units"></section>
+
+      <section aria-label="Day timeline">
+        <div class="timeline">
+          <div class="sweep" id="sweep"></div>
+          <div class="ticks" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span><span></span>
+          </div>
+        </div>
+        <div class="time-labels">
+          <span>00:00</span>
+          <span>06:00</span>
+          <span>12:00</span>
+          <span>18:00</span>
+          <span>24:00</span>
+        </div>
+      </section>
+    </section>
+
+    <footer>
+      <span>Updates every animation frame.</span>
+      <span>Nanoseconds are interpolated from the browser clock.</span>
+    </footer>
+  </main>
+
+  <script>
+    const units = [
+      { name: "Hours", accent: "var(--red)", perDay: 24, fraction: 24 },
+      { name: "Minutes", accent: "var(--gold)", perDay: 1440, fraction: 60 },
+      { name: "Seconds", accent: "var(--green)", perDay: 86400, fraction: 60 },
+      { name: "Milliseconds", accent: "var(--cyan)", perDay: 86400000, fraction: 1000 },
+      { name: "Microseconds", accent: "var(--blue)", perDay: 86400000000, fraction: 1000 },
+      { name: "Nanoseconds", accent: "var(--violet)", perDay: 86400000000000, fraction: 1000 },
+      { name: "Percent of Day", accent: "var(--pink)", perDay: 100, fraction: 100 },
+      { name: "Beats", accent: "var(--text)", perDay: 1000, fraction: 1000 }
+    ];
+
+    const unitGrid = document.querySelector("#units");
+    const headline = document.querySelector("#headline");
+    const dateLabel = document.querySelector("#date");
+    const remaining = document.querySelector("#remaining");
+    const sweep = document.querySelector("#sweep");
+    const zone = document.querySelector("#zone");
+    const timezoneSelect = document.querySelector("#timezone");
+
+    const localTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+    const fallbackTimeZones = [
+      "UTC",
+      "America/New_York",
+      "America/Chicago",
+      "America/Denver",
+      "America/Los_Angeles",
+      "America/Anchorage",
+      "Pacific/Honolulu",
+      "Europe/London",
+      "Europe/Paris",
+      "Asia/Tokyo",
+      "Australia/Sydney"
+    ];
+    const timeZones = Array.from(new Set([
+      localTimeZone,
+      "UTC",
+      ...(typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("timeZone") : fallbackTimeZones)
+    ])).sort((a, b) => a.localeCompare(b));
+
+    const views = units.map((unit) => {
+      const card = document.createElement("article");
+      card.className = `unit ${unit.name === "Nanoseconds" ? "nano" : ""} ${["Milliseconds", "Microseconds", "Percent of Day"].includes(unit.name) ? "compact" : ""}`;
+      card.style.setProperty("--accent", unit.accent);
+      card.style.setProperty("--progress", "0%");
+      card.innerHTML = `
+        <div class="label"><span>${unit.name}</span><span class="dot"></span></div>
+        <div class="value">0</div>
+        <div>
+          <div class="progress" aria-hidden="true"><div class="bar"></div></div>
+          <div class="context">0 of ${unit.perDay.toLocaleString()} today</div>
+        </div>
+      `;
+      unitGrid.appendChild(card);
+      return {
+        ...unit,
+        card,
+        value: card.querySelector(".value"),
+        context: card.querySelector(".context")
+      };
+    });
+
+    const two = new Intl.NumberFormat("en-US", { minimumIntegerDigits: 2, maximumFractionDigits: 0 });
+    const three = new Intl.NumberFormat("en-US", { minimumIntegerDigits: 3, maximumFractionDigits: 0 });
+    const integer = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+    const percent = new Intl.NumberFormat("en-US", { minimumFractionDigits: 8, maximumFractionDigits: 8 });
+    function labelForZone(timeZone) {
+      if (timeZone === "UTC") return "UTC";
+      return timeZone.replaceAll("_", " ");
+    }
+
+    function makeFormatters(timeZone) {
+      return {
+        date: new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric", timeZone }),
+        zone: new Intl.DateTimeFormat(undefined, { timeZoneName: "long", timeZone }),
+        parts: new Intl.DateTimeFormat("en-US", {
+          timeZone,
+          hour12: false,
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit"
+        })
+      };
+    }
+
+    timeZones.forEach((timeZone) => {
+      const option = document.createElement("option");
+      option.value = timeZone;
+      option.textContent = timeZone === localTimeZone ? `${labelForZone(timeZone)} (local)` : labelForZone(timeZone);
+      timezoneSelect.appendChild(option);
+    });
+
+    timezoneSelect.value = localTimeZone;
+    let selectedTimeZone = timezoneSelect.value;
+    let formatters = makeFormatters(selectedTimeZone);
+
+    timezoneSelect.addEventListener("change", () => {
+      selectedTimeZone = timezoneSelect.value;
+      formatters = makeFormatters(selectedTimeZone);
+    });
+
+    function partsFromElapsed(totalMs) {
+      const totalNs = BigInt(Math.floor(totalMs * 1000000));
+      const hours = Number(totalNs / 3600000000000n);
+      const minutes = Number((totalNs / 60000000000n) % 60n);
+      const seconds = Number((totalNs / 1000000000n) % 60n);
+      const milliseconds = Number((totalNs / 1000000n) % 1000n);
+      const microseconds = Number((totalNs / 1000n) % 1000n);
+      const nanoseconds = Number(totalNs % 1000n);
+      return { totalNs, hours, minutes, seconds, milliseconds, microseconds, nanoseconds };
+    }
+
+    function formatDuration(ms) {
+      const safeMs = Math.max(0, Math.floor(ms));
+      const hours = Math.floor(safeMs / 3600000);
+      const minutes = Math.floor((safeMs % 3600000) / 60000);
+      const seconds = Math.floor((safeMs % 60000) / 1000);
+      return `${two.format(hours)}:${two.format(minutes)}:${two.format(seconds)} left today`;
+    }
+
+    function update() {
+      const now = new Date();
+      const timeParts = Object.fromEntries(formatters.parts.formatToParts(now).map((part) => [part.type, part.value]));
+      const hoursInZone = Number(timeParts.hour) % 24;
+      const minutesInZone = Number(timeParts.minute);
+      const secondsInZone = Number(timeParts.second);
+      const elapsedMs =
+        hoursInZone * 3600000 +
+        minutesInZone * 60000 +
+        secondsInZone * 1000 +
+        now.getMilliseconds() +
+        performance.now() % 1;
+      const dayMs = 86400000;
+      const dayProgress = Math.min(elapsedMs / dayMs, 1);
+      const parts = partsFromElapsed(elapsedMs);
+      const zoneParts = formatters.zone.formatToParts(now);
+
+      headline.textContent = [
+        two.format(parts.hours),
+        two.format(parts.minutes),
+        two.format(parts.seconds)
+      ].join(":") + `.${three.format(parts.milliseconds)}${three.format(parts.microseconds)}${three.format(parts.nanoseconds)}`;
+
+      dateLabel.textContent = formatters.date.format(now);
+      remaining.textContent = formatDuration(dayMs - elapsedMs);
+      sweep.style.setProperty("--day-progress", `${dayProgress * 100}%`);
+      zone.textContent = zoneParts.find((part) => part.type === "timeZoneName")?.value || selectedTimeZone;
+
+      views.forEach((view) => {
+        let value;
+        let contextValue;
+        let progress;
+
+        if (view.name === "Hours") {
+          value = elapsedMs / 3600000;
+          contextValue = value;
+          progress = (elapsedMs % 3600000) / 3600000;
+        } else if (view.name === "Minutes") {
+          value = elapsedMs / 60000;
+          contextValue = value;
+          progress = (elapsedMs % 60000) / 60000;
+        } else if (view.name === "Seconds") {
+          value = elapsedMs / 1000;
+          contextValue = value;
+          progress = (elapsedMs % 1000) / 1000;
+        } else if (view.name === "Milliseconds") {
+          value = elapsedMs;
+          contextValue = value;
+          progress = (elapsedMs % 1000) / 1000;
+        } else if (view.name === "Microseconds") {
+          value = Number(parts.totalNs / 1000n);
+          contextValue = value;
+          progress = Number((parts.totalNs / 1000n) % 1000n) / 1000;
+        } else if (view.name === "Nanoseconds") {
+          value = parts.totalNs;
+          contextValue = Number(parts.totalNs);
+          progress = Number(parts.totalNs % 1000n) / 1000;
+        } else if (view.name === "Percent of Day") {
+          value = `${percent.format(dayProgress * 100)}%`;
+          contextValue = dayProgress * 100;
+          progress = dayProgress;
+        } else {
+          value = dayProgress * 1000;
+          contextValue = value;
+          progress = value % 1;
+        }
+
+        view.value.textContent = typeof value === "bigint" ? value.toLocaleString() : typeof value === "string" ? value : integer.format(value);
+        view.context.textContent = `${typeof contextValue === "number" ? integer.format(contextValue) : contextValue.toLocaleString()} of ${view.perDay.toLocaleString()} today`;
+        view.card.style.setProperty("--progress", `${progress * 100}%`);
+      });
+
+      requestAnimationFrame(update);
+    }
+
+    update();
+  </script>
+</body>
+</html>
